@@ -179,6 +179,7 @@ function VipMarqueeMobile() {
   const x = useMotionValue(0);
   const trackRef = useRef(null);
   const animRef = useRef(null);
+  const startScrollRef = useRef(null);
   const [copyWidth, setCopyWidth] = useState(0);
 
   // Linear drift from current x toward -copyWidth; on natural completion,
@@ -201,7 +202,7 @@ function VipMarqueeMobile() {
       ease: "linear",
       onComplete: () => {
         x.set(0);
-        startScroll();
+        startScrollRef.current?.();
       },
     });
   }, [copyWidth, x]);
@@ -218,6 +219,7 @@ function VipMarqueeMobile() {
   }, []);
 
   useEffect(() => {
+    startScrollRef.current = startScroll;
     startScroll();
     return () => animRef.current?.stop();
   }, [startScroll]);

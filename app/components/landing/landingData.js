@@ -72,6 +72,7 @@ export const PLAY_NOW_LINKS = PARTNERS.map((p) => p.claimUrl);
 // Footer / dropdown navigation. Each entry maps a label to its route; the routes
 // are the legal/info pages built from the source content document.
 export const FOOTER_LINKS = [
+  { label: "Download", href: "/download" },
   { label: "Privacy Policy", href: "/privacy-policy" },
   { label: "Terms of Service", href: "/terms-of-service" },
   { label: "Responsible Gaming", href: "/responsible-gaming" },

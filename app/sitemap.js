@@ -2,6 +2,7 @@ import { siteUrl } from "./siteUrl";
 
 const ROUTES = [
   { path: "/", priority: 1 },
+  { path: "/download", priority: 0.8 },
   { path: "/faq", priority: 0.6 },
   { path: "/affiliate-program", priority: 0.6 },
   { path: "/responsible-gaming", priority: 0.5 },
