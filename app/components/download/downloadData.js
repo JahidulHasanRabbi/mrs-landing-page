@@ -7,8 +7,8 @@
 // (the same targets 1mdownload's buttons use). Those URLs are version-stamped and
 // rotate over time, so they need an occasional refresh — re-check the matching
 // `page` URL and update the link here. A `null` link means that brand has no build
-// for that platform on 1mdownload (only Mega888 ships a Windows PC build; Ace333
-// and Suncity are Android-only). The iOS links are OTA installs (itms-services://)
+// for that platform on 1mdownload (Ace333 and Suncity are Android-only).
+// The iOS links are OTA installs (itms-services://)
 // that only run in iOS Safari.
 
 export const DOWNLOAD_PRODUCTS = [
@@ -87,9 +87,9 @@ export const DOWNLOAD_PRODUCTS = [
     logo: "/assets/landing/download/evo888.png",
     page: "https://1mdownload.com/evo888/",
     links: {
-      android: "https://s3-ap-southeast-1.amazonaws.com/download.evo-888.com/assets/file/Evo888.apk",
+      android: "https://s3-ap-southeast-1.amazonaws.com/download.evo888app.com/assets/file/Evo888.apk",
       ios: "itms-services://?action=download-manifest&url=https://s3-ap-southeast-1.amazonaws.com/download.evo-888.com/assets/file/manifest.plist",
-      pc: null,
+      pc: "https://s3-ap-southeast-1.amazonaws.com/download.evo888app.com/assets/file/EVO888.exe",
     },
   },
 ];
