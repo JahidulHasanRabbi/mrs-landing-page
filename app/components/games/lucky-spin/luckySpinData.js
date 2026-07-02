@@ -43,9 +43,9 @@ export const CTA = {
 
 export const TIMINGS = {
   loadingMs: 2400, // fake splash progress
-  spinDurationMs: 3800, // one eased rotation drives both the arrow and the highlight
-  winnerPulseMs: 600, // winning-tile pulse before the popup opens
-  medallionTurns: 3, // full medallion rotations during the spin
+  spinDurationMs: 5600, // one eased rotation drives both the arrow and the highlight
+  winnerPulseMs: 700, // winning-tile pulse before the popup opens
+  medallionTurns: 4, // full medallion rotations during the spin
 };
 
 // Composited board geometry, straight from the Figma dev node: a 376×348

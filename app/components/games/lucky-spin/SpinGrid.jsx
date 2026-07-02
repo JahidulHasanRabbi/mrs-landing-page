@@ -24,7 +24,7 @@ const MEDALLION_RECT = rectStyle({
 // Fast start, long deceleration — the classic wheel feel. One eased rotation
 // drives the medallion AND the tile highlight (see spin()), so the arrow and
 // the lit tile can never disagree.
-const SPIN_EASE = [0.16, 0.75, 0.2, 1];
+const SPIN_EASE = [0.1, 0.55, 0.12, 1];
 const SEGMENT = 360 / BOARD.pointerOrder.length;
 
 const ACTIVE_GLOW = {
