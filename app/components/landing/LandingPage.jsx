@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { animate, MotionConfig, motion, useMotionValue, useTransform } from "framer-motion";
-import { VIP_TIERS, GAMES, PARTNERS, TELEGRAM_URL, PLAY_NOW_LINKS } from "./landingData";
+import { VIP_TIERS, GAMES, PARTNERS, TELEGRAM_URL, pickPlayNowLink } from "./landingData";
 import {
   mono,
   sora,
@@ -541,8 +541,7 @@ function GamesSection() {
       window.location.assign(game.href);
       return;
     }
-    const url = PLAY_NOW_LINKS[Math.floor(Math.random() * PLAY_NOW_LINKS.length)];
-    window.open(url, "_blank", "noopener,noreferrer");
+    window.open(pickPlayNowLink(), "_blank", "noopener,noreferrer");
   };
 
   const selectCard = (i) => {

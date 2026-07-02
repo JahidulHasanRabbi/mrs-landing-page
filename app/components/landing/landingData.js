@@ -72,6 +72,10 @@ export const PARTNERS = [
 // PARTNERS so there's a single source of truth for the referral links.
 export const PLAY_NOW_LINKS = PARTNERS.map((p) => p.claimUrl);
 
+export function pickPlayNowLink() {
+  return PLAY_NOW_LINKS[Math.floor(Math.random() * PLAY_NOW_LINKS.length)];
+}
+
 // Footer / dropdown navigation. Each entry maps a label to its route; the routes
 // are the legal/info pages built from the source content document.
 export const FOOTER_LINKS = [
