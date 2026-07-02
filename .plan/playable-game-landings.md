@@ -34,12 +34,12 @@ Not added to sitemap.js (ad-funnel pages, will move to their own domains).
 - Claim Now → `https://kgame99.com/register/SMSRegister`
 - Download Now: **no URL provided by client** → config slot `downloadUrl: null`, button hidden when null (deck says 1 option only; Figma shows 2 — resolved: render when URL configured). DECISION RECORDED.
 
-### Lucky Spin (Figma wins per user decision #1)
+### Lucky Spin (two-spin flow CONFIRMED by client — Aidan, 03/07/2026, supersedes the earlier "Figma wins" call)
 
 1. Loading: emerald damask bg, "Lucky Spin" gold serif title, SPIN NOW medallion, "Loading…." plaque.
-2. Game: "Balance: 50 token" top-right; "Lucky Spin" title; ornate gold-framed 3×3 grid — 8 prize tiles around (gold "?" tiles + green gem tiles with prize art), gold SPIN NOW (10 token/Spin) medallion center.
-3. Tap SPIN NOW → medallion spins + tile highlight cycles ~3s (Framer Motion; port spin mechanics feel from mrs-g6 `LuckySpinGrid` — highlight rotation, spring settle), balance 50→40.
-4. Congratulations popup: "Congratulations!!" / "YOU HAVE WON RM 500,000" (high-res art asset) / "Your Rewards are Ready" + [Join Now!!] + [Download Now ⬇].
+2. Game: "Balance: 20 token" top-right (2 spins × 10/spin, per deck comment slide); ornate gold-framed 3×3 grid composited from individual Figma dev-node assets; footnote under the board: "*Stand a chance to win a Samsung A55 phone upon register".
+3. Spin 1: one eased rotation drives the medallion AND the tile highlight together; lands on the top-right gold "?" mystery tile → popup "Congratulations! / YOU HAVE WON / RM 50 Free Credit" + [Spin Again]. Balance 20→10.
+4. Spin 2: lands on the top-middle phone tile → terminal popup "Congratulations!! / YOU HAVE WON / Samsung A55*" (phone art) + "Your Rewards are Ready" + [Join Now!!] + footnote. Balance 10→0.
 - Join Now → `https://ubetclub.com/register/SMSRegister`
 - Download Now: **no URL provided** → `downloadUrl: null`, hidden until client supplies. DECISION RECORDED.
 

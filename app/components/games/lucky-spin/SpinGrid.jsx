@@ -26,8 +26,6 @@ const MEDALLION_RECT = rectStyle({
 // the lit tile can never disagree.
 const SPIN_EASE = [0.1, 0.55, 0.12, 1];
 const SEGMENT = 360 / BOARD.pointerOrder.length;
-// Extra rotation past the whole turns so the arrow stops on the winning tile.
-const WINNER_OFFSET = SEGMENT * BOARD.pointerOrder.indexOf(BOARD.winnerTile);
 
 const ACTIVE_GLOW = {
   boxShadow:
@@ -48,7 +46,7 @@ const REST = BOARD.medallion.restRotation;
 // frame at the back, tiles above it, prize art above the tiles, the hopping
 // gold highlight above the prizes, and the (spinnable) SPIN NOW medallion on
 // top with an invisible tap target over it.
-export default function SpinGrid({ disabled = false, onSpinStart, onWin }) {
+export default function SpinGrid({ winnerTile, disabled = false, onSpinStart, onWin }) {
   const [activeTile, setActiveTile] = useState(null);
   const [spinning, setSpinning] = useState(false);
   const [winner, setWinner] = useState(false);
@@ -64,16 +62,29 @@ export default function SpinGrid({ disabled = false, onSpinStart, onWin }) {
     []
   );
 
+  // A new target tile means a new round: clear the previous winner state so
+  // the board can spin again (state-adjustment-during-render pattern).
+  const [prevWinnerTile, setPrevWinnerTile] = useState(winnerTile);
+  if (prevWinnerTile !== winnerTile) {
+    setPrevWinnerTile(winnerTile);
+    setWinner(false);
+    setActiveTile(null);
+  }
+
   const spin = () => {
     if (disabled || spinning || winner) return;
     onSpinStart?.();
     setSpinning(true);
 
     // The single source of truth is the arrow's rotation: the highlighted
-    // tile is whichever one the arrow currently points at. The final angle
-    // is whole turns plus the winner tile's offset, so the arrow physically
-    // stops on the winning tile.
-    animRef.current = animate(REST, REST + TIMINGS.medallionTurns * 360 + WINNER_OFFSET, {
+    // tile is whichever one the arrow currently points at. Each spin starts
+    // from wherever the arrow currently rests and travels whole turns plus
+    // whatever extra angle stops it on this round's winner tile.
+    const from = rotate.get();
+    const fromOffset = (((from - REST) % 360) + 360) % 360;
+    const targetOffset = SEGMENT * BOARD.pointerOrder.indexOf(winnerTile);
+    const travel = TIMINGS.medallionTurns * 360 + ((targetOffset - fromOffset + 360) % 360);
+    animRef.current = animate(from, from + travel, {
       duration: TIMINGS.spinDurationMs / 1000,
       ease: SPIN_EASE,
       onUpdate: (r) => {
@@ -82,7 +93,7 @@ export default function SpinGrid({ disabled = false, onSpinStart, onWin }) {
         setActiveTile(BOARD.pointerOrder[Math.round(angle / SEGMENT) % BOARD.pointerOrder.length]);
       },
       onComplete: () => {
-        setActiveTile(BOARD.winnerTile);
+        setActiveTile(winnerTile);
         setSpinning(false);
         setWinner(true);
         timerRef.current = setTimeout(() => onWin?.(), TIMINGS.winnerPulseMs);

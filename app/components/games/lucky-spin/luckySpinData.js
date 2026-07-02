@@ -15,7 +15,6 @@ export const ASSETS = {
   medallion: `${ASSET_BASE}/medallion.webp`,
   plaque: `${ASSET_BASE}/plaque.webp`,
   bgTile: `${ASSET_BASE}/bg-tile.webp`,
-  wonArt: `${ASSET_BASE}/won-rm500k.webp`,
 };
 
 export const COPY = {
@@ -24,14 +23,35 @@ export const COPY = {
   tokenUnit: "token",
   spinAria: "Spin now",
   congrats: "Congratulations!!",
-  wonArtAlt: "You have won RM 500,000",
   rewardsReady: "Your Rewards are Ready",
+  // Required by the client deck: shown under the board and in the final popup.
+  footnote: "*Stand a chance to win a Samsung A55 phone upon register",
 };
 
 export const TOKENS = {
-  start: 50,
+  start: 20,
   costPerSpin: 10,
 };
+
+// Two-spin script confirmed by the client (Aidan, 03/07): spin 1 reveals
+// RM 50 free credit on a mystery tile, spin 2 lands on the phone. Same for
+// every player — not random.
+export const SPINS = [
+  {
+    winnerTile: 2, // top-right gold "?" — mystery reveal, no visible prize contradicted
+    heading: "Congratulations!",
+    wonLabel: "YOU HAVE WON",
+    prize: "RM 50 Free Credit",
+    button: "Spin Again",
+  },
+  {
+    winnerTile: 1, // top-middle — the phone tile itself
+    heading: "Congratulations!!",
+    wonLabel: "YOU HAVE WON",
+    prize: "Samsung A55*",
+    terminal: true,
+  },
+];
 
 export const CTA = {
   claim: { label: "Join Now!!", href: "https://ubetclub.com/register/SMSRegister" },
@@ -87,10 +107,7 @@ export const BOARD = {
   medallion: { x: 116.99, y: 93.98, size: 133, restRotation: 0 },
   // Tile the medallion arrow points at for each 45° of clockwise rotation,
   // starting from the resting arrow-up pose (top-middle first). The highlight
-  // is driven by the arrow's rotation, so the spin's final angle is derived
-  // from winnerTile's position in this order.
+  // is driven by the arrow's rotation, so each spin's final angle is derived
+  // from its winner tile's position in this order (see SPINS above).
   pointerOrder: [1, 2, 4, 7, 6, 5, 3, 0],
-  // Must be a mystery "?" tile: the popup awards RM 500,000, which would
-  // contradict a tile showing a concrete prize (phone/jewels/boat).
-  winnerTile: 2, // top-right gold "?"
 };

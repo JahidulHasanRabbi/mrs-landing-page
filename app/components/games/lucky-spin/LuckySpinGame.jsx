@@ -10,7 +10,7 @@ import CtaButtons from "../shared/CtaButtons";
 import useFakeProgress from "../shared/useFakeProgress";
 import useMetaPixel from "../shared/useMetaPixel";
 import SpinGrid from "./SpinGrid";
-import { ASSETS, COPY, CTA, TIMINGS, TOKENS } from "./luckySpinData";
+import { ASSETS, COPY, CTA, SPINS, TIMINGS, TOKENS } from "./luckySpinData";
 
 // Gold gradient for the serif headings (sampled from the Figma render).
 const goldText =
@@ -76,16 +76,29 @@ function LoadingScreen({ headingFontClass, onDone }) {
   );
 }
 
-// Phase machine: loading → idle → spinning → won (terminal popup).
+// Phase machine: loading → idle → spinning → reward (RM 50, spin 1 only) →
+// idle → spinning → won (terminal popup). The two-spin script lives in SPINS.
 export default function LuckySpinGame({ headingFontClass = "" }) {
   const [phase, setPhase] = useState("loading");
+  const [round, setRound] = useState(0);
   const [tokens, setTokens] = useState(TOKENS.start);
   const track = useMetaPixel("lucky-spin");
+
+  const spinConfig = SPINS[round];
 
   const handleSpinStart = () => {
     setPhase("spinning");
     setTokens((t) => t - TOKENS.costPerSpin);
-    track("GamePlay");
+    track("GamePlay", { spin: round + 1 });
+  };
+
+  const handleWin = () => {
+    setPhase(spinConfig.terminal ? "won" : "reward");
+  };
+
+  const handleSpinAgain = () => {
+    setRound((r) => r + 1);
+    setPhase("idle");
   };
 
   return (
@@ -104,11 +117,16 @@ export default function LuckySpinGame({ headingFontClass = "" }) {
 
         <div className="mt-12 w-full">
           <SpinGrid
+            winnerTile={spinConfig.winnerTile}
             disabled={phase !== "idle"}
             onSpinStart={handleSpinStart}
-            onWin={() => setPhase("won")}
+            onWin={handleWin}
           />
         </div>
+
+        <p className={`mt-6 px-6 text-center text-xs text-[#9fc2a4] ${headingFontClass}`}>
+          {COPY.footnote}
+        </p>
       </div>
 
       <AnimatePresence>
@@ -117,7 +135,31 @@ export default function LuckySpinGame({ headingFontClass = "" }) {
         )}
       </AnimatePresence>
 
-      {/* Terminal jackpot popup — never closes; the CTAs are the only exits. */}
+      {/* Spin-1 reward popup: RM 50 free credit, then the player spins again. */}
+      <GameDialog
+        open={phase === "reward"}
+        className="max-w-[340px] rounded-[26px] border-[3px] border-[#e9b949] bg-[#0a2113]/85 p-6 shadow-[0_0_80px_rgba(244,190,66,0.45)] backdrop-blur-md"
+      >
+        <h2 className={`text-center text-[26px] leading-tight text-white ${headingFontClass}`}>
+          {SPINS[0].heading}
+        </h2>
+        <p className={`mt-5 text-center text-sm tracking-wide text-[#f3d27a] ${headingFontClass}`}>
+          {SPINS[0].wonLabel}
+        </p>
+        <p className={`mt-1 text-center text-3xl ${goldText} ${headingFontClass}`}>
+          {SPINS[0].prize}
+        </p>
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.97 }}
+          onClick={handleSpinAgain}
+          className={`mt-6 block w-full cursor-pointer rounded-xl border-none bg-gradient-to-b from-[#f0c75e] to-[#c9891c] py-3.5 text-center text-2xl font-bold leading-none text-[#4a2c05] ${headingFontClass}`}
+        >
+          {SPINS[0].button}
+        </motion.button>
+      </GameDialog>
+
+      {/* Terminal popup after spin 2 — never closes; the CTAs are the only exits. */}
       <GameDialog
         open={phase === "won"}
         className="max-w-[380px] rounded-[26px] border-[3px] border-[#e9b949] bg-[#0a2113]/85 p-6 shadow-[0_0_80px_rgba(244,190,66,0.45)] backdrop-blur-md"
@@ -125,13 +167,21 @@ export default function LuckySpinGame({ headingFontClass = "" }) {
         <h2 className={`text-center text-[26px] leading-tight text-white ${headingFontClass}`}>
           {COPY.congrats}
         </h2>
-        <Image
-          src={ASSETS.wonArt}
-          alt={COPY.wonArtAlt}
-          width={880}
-          height={495}
-          className="mt-4 w-full rounded-xl"
-        />
+        <p className={`mt-4 text-center text-sm tracking-wide text-[#f3d27a] ${headingFontClass}`}>
+          {SPINS[1].wonLabel}
+        </p>
+        <div className="relative mx-auto mt-2 h-[132px] w-[110px]">
+          <Image
+            src={ASSETS.prizePhone}
+            alt={SPINS[1].prize}
+            fill
+            sizes="110px"
+            className="object-contain drop-shadow-[0_0_22px_rgba(255,205,80,0.5)]"
+          />
+        </div>
+        <p className={`mt-2 text-center text-3xl ${goldText} ${headingFontClass}`}>
+          {SPINS[1].prize}
+        </p>
         <p className={`mt-3 text-center text-sm text-[#39e12c] ${headingFontClass}`}>
           {COPY.rewardsReady}
         </p>
@@ -153,6 +203,7 @@ export default function LuckySpinGame({ headingFontClass = "" }) {
             track={track}
           />
         </div>
+        <p className="mt-4 text-center text-[11px] leading-snug text-[#9fc2a4]">{COPY.footnote}</p>
       </GameDialog>
     </GameShell>
   );
