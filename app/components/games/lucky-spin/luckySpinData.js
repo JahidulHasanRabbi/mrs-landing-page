@@ -5,7 +5,13 @@
 const ASSET_BASE = "/assets/games/lucky-spin";
 
 export const ASSETS = {
-  board: `${ASSET_BASE}/board.webp`,
+  frame: `${ASSET_BASE}/frame.webp`,
+  tileGoldQ: `${ASSET_BASE}/tile-gold-q.webp`,
+  tileGreenQ: `${ASSET_BASE}/tile-green-q.webp`,
+  tileGreen: `${ASSET_BASE}/tile-green.webp`,
+  prizePhone: `${ASSET_BASE}/prize-phone.webp`,
+  prizeJewels: `${ASSET_BASE}/prize-jewels.webp`,
+  prizeBoat: `${ASSET_BASE}/prize-boat.webp`,
   medallion: `${ASSET_BASE}/medallion.webp`,
   plaque: `${ASSET_BASE}/plaque.webp`,
   bgTile: `${ASSET_BASE}/bg-tile.webp`,
@@ -37,29 +43,52 @@ export const CTA = {
 
 export const TIMINGS = {
   loadingMs: 2400, // fake splash progress
-  spinRounds: 3, // full clockwise laps before landing
-  stepDelayMinMs: 70, // first highlight hop (fast)
-  stepDelayMaxMs: 260, // final highlight hop (slow, ease-out ramp)
+  spinDurationMs: 3800, // one eased rotation drives both the arrow and the highlight
   winnerPulseMs: 600, // winning-tile pulse before the popup opens
   medallionTurns: 3, // full medallion rotations during the spin
 };
 
-// Geometry of `board.webp` (sliced from the Figma render at 350×348 native,
-// exported 2× at 700×696). Tile/medallion overlay boxes are expressed in the
-// native 350×348 coordinate space and converted to percentages at render time
-// so they track the board at any display width.
+// Composited board geometry, straight from the Figma dev node: a 376×348
+// frame with a 290×298 tile field offset (41, 21) inside it. Every rect below
+// is in frame coordinates (field offset already applied) and converted to
+// percentages at render time so the board scales with the stage.
+//
+// Outer-tile indices are laid out
+//   [0][1][2]
+//   [3][ ][4]
+//   [5][6][7]
+// and walked clockwise from the top-left corner.
 export const BOARD = {
-  width: 350,
+  width: 376,
   height: 348,
-  cols: [32, 134, 233], // left edge of each tile column
-  rows: [33, 136, 241], // top edge of each tile row
-  tile: 74, // tiles are square
-  medallion: { x: 119, y: 104, w: 103, h: 123 }, // center SPIN NOW badge (incl. arrow)
-  // Outer-tile indices laid out
-  //   [0][1][2]
-  //   [3][ ][4]
-  //   [5][6][7]
-  // walked clockwise from the top-left corner.
-  clockwise: [0, 1, 2, 4, 7, 6, 5, 3],
+  tiles: [
+    { img: "tileGoldQ", x: 41, y: 21, w: 90, h: 89 },
+    {
+      img: "tileGreen", x: 147, y: 18, w: 79, h: 90,
+      prize: { img: "prizePhone", x: 167, y: 38, w: 40, h: 51 },
+    },
+    { img: "tileGoldQ", x: 241, y: 21, w: 90, h: 89 },
+    { img: "tileGreenQ", x: 41, y: 125, w: 81, h: 90 },
+    {
+      img: "tileGreen", x: 245, y: 120, w: 85, h: 97,
+      prize: { img: "prizeJewels", x: 258, y: 149, w: 61.5, h: 41 },
+    },
+    { img: "tileGoldQ", x: 41, y: 229, w: 90, h: 89 },
+    {
+      img: "tileGreen", x: 147, y: 227, w: 79, h: 90,
+      prize: { img: "prizeBoat", x: 166, y: 249, w: 49, h: 42 },
+    },
+    { img: "tileGoldQ", x: 241, y: 229, w: 90, h: 89 },
+  ],
+  // SPIN NOW medallion: 133px square centered in the 187.8px Figma box at
+  // field (48.59, 45.58) → frame (116.99, 93.98). The exported art is upright
+  // (arrow up), which is the resting pose in the reference render, so it
+  // rests at 0° — Figma's rotate-132 is the mid-spin frame, not the idle one.
+  medallion: { x: 116.99, y: 93.98, size: 133, restRotation: 0 },
+  // Tile the medallion arrow points at for each 45° of clockwise rotation,
+  // starting from the resting arrow-up pose (top-middle first). The highlight
+  // is driven by the arrow's rotation, so after any whole number of turns the
+  // arrow lands back on pointerOrder[0] — which is therefore the winner.
+  pointerOrder: [1, 2, 4, 7, 6, 5, 3, 0],
   winnerTile: 1, // top-middle (the phone prize — the popup names the real prize)
 };

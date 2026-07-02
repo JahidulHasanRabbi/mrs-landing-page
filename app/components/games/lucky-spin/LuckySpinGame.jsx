@@ -54,14 +54,14 @@ function LoadingScreen({ headingFontClass, onDone }) {
       <motion.div
         animate={{ scale: [1, 1.06, 1] }}
         transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-        className="relative h-[186px] w-[155px]"
+        className="relative size-[176px]"
       >
         <Image
           src={ASSETS.medallion}
           alt=""
           fill
           priority
-          sizes="155px"
+          sizes="176px"
           className="object-contain drop-shadow-[0_0_26px_rgba(255,205,80,0.45)]"
         />
       </motion.div>

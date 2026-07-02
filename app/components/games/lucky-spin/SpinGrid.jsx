@@ -2,45 +2,30 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
+import { animate, motion, useMotionValue } from "framer-motion";
 import { ASSETS, BOARD, COPY, TIMINGS } from "./luckySpinData";
 
 const pct = (v, total) => `${((v / total) * 100).toFixed(3)}%`;
+const rectStyle = ({ x, y, w, h }) => ({
+  left: pct(x, BOARD.width),
+  top: pct(y, BOARD.height),
+  width: pct(w, BOARD.width),
+  height: pct(h, BOARD.height),
+});
 
-// Overlay boxes for the 8 outer tiles (indices match BOARD's layout comment),
-// as percentages of the board so they scale with it.
-const TILE_POS = [
-  [0, 0], [1, 0], [2, 0],
-  [0, 1], [2, 1],
-  [0, 2], [1, 2], [2, 2],
-];
-const TILE_RECTS = TILE_POS.map(([cx, cy]) => ({
-  left: pct(BOARD.cols[cx], BOARD.width),
-  top: pct(BOARD.rows[cy], BOARD.height),
-  width: pct(BOARD.tile, BOARD.width),
-  height: pct(BOARD.tile, BOARD.height),
-}));
+const TILE_RECTS = BOARD.tiles.map(rectStyle);
+const MEDALLION_RECT = rectStyle({
+  x: BOARD.medallion.x,
+  y: BOARD.medallion.y,
+  w: BOARD.medallion.size,
+  h: BOARD.medallion.size,
+});
 
-const MEDALLION_RECT = {
-  left: pct(BOARD.medallion.x, BOARD.width),
-  top: pct(BOARD.medallion.y, BOARD.height),
-  width: pct(BOARD.medallion.w, BOARD.width),
-  height: pct(BOARD.medallion.h, BOARD.height),
-};
-
-// Precomputed hop delays: quadratic ease-out ramp from fast to slow, so the
-// highlight rips around the board and visibly decelerates onto the winner
-// (same feel as mrs-g6's LuckySpinGrid). Lap count + landing tile are fixed,
-// so the total step count always ends on BOARD.winnerTile.
-const STEP_COUNT =
-  TIMINGS.spinRounds * BOARD.clockwise.length + BOARD.clockwise.indexOf(BOARD.winnerTile);
-const STEP_DELAYS = Array.from({ length: STEP_COUNT }, (_, i) =>
-  Math.round(
-    TIMINGS.stepDelayMinMs +
-      (TIMINGS.stepDelayMaxMs - TIMINGS.stepDelayMinMs) * Math.pow(i / (STEP_COUNT - 1), 2)
-  )
-);
-const SPIN_TOTAL_MS = STEP_DELAYS.reduce((a, b) => a + b, 0);
+// Fast start, long deceleration — the classic wheel feel. One eased rotation
+// drives the medallion AND the tile highlight (see spin()), so the arrow and
+// the lit tile can never disagree.
+const SPIN_EASE = [0.16, 0.75, 0.2, 1];
+const SEGMENT = 360 / BOARD.pointerOrder.length;
 
 const ACTIVE_GLOW = {
   boxShadow:
@@ -55,47 +40,51 @@ const WINNER_GLOW = {
   ],
 };
 
-// Medallion rotation while the highlight cycles: 2–3 turns that overshoot a
-// touch and settle back, timed to the same total as the tile hops.
-const MEDALLION_SPIN = { rotate: [0, TIMINGS.medallionTurns * 360 + 30, TIMINGS.medallionTurns * 360] };
-const MEDALLION_SPIN_TRANSITION = {
-  duration: SPIN_TOTAL_MS / 1000,
-  times: [0, 0.82, 1],
-  ease: ["easeOut", "easeInOut"],
-};
+const REST = BOARD.medallion.restRotation;
 
-// The ornate 3×3 board: one baked image (frame + tiles + medallion) with three
-// live overlays — a rotating medallion (covers the baked one during the spin),
-// a gold glow that hops tile-to-tile, and an invisible button over SPIN NOW.
+// The ornate 3×3 board, composited from the individual Figma exports:
+// frame at the back, tiles above it, prize art above the tiles, the hopping
+// gold highlight above the prizes, and the (spinnable) SPIN NOW medallion on
+// top with an invisible tap target over it.
 export default function SpinGrid({ disabled = false, onSpinStart, onWin }) {
   const [activeTile, setActiveTile] = useState(null);
   const [spinning, setSpinning] = useState(false);
   const [winner, setWinner] = useState(false);
+  const rotate = useMotionValue(REST);
   const timerRef = useRef(null);
+  const animRef = useRef(null);
 
-  useEffect(() => () => clearTimeout(timerRef.current), []);
+  useEffect(
+    () => () => {
+      clearTimeout(timerRef.current);
+      animRef.current?.stop();
+    },
+    []
+  );
 
   const spin = () => {
     if (disabled || spinning || winner) return;
     onSpinStart?.();
     setSpinning(true);
 
-    let step = 0;
-    let pos = 0;
-    setActiveTile(BOARD.clockwise[0]);
-    const tick = () => {
-      step += 1;
-      pos = (pos + 1) % BOARD.clockwise.length;
-      setActiveTile(BOARD.clockwise[pos]);
-      if (step >= STEP_COUNT) {
+    // The single source of truth is the arrow's rotation: the highlighted
+    // tile is whichever one the arrow currently points at. Whole turns from
+    // the arrow-up rest pose land back on pointerOrder[0] — the winner.
+    animRef.current = animate(REST, REST + TIMINGS.medallionTurns * 360, {
+      duration: TIMINGS.spinDurationMs / 1000,
+      ease: SPIN_EASE,
+      onUpdate: (r) => {
+        rotate.set(r);
+        const angle = (((r - REST) % 360) + 360) % 360;
+        setActiveTile(BOARD.pointerOrder[Math.round(angle / SEGMENT) % BOARD.pointerOrder.length]);
+      },
+      onComplete: () => {
+        setActiveTile(BOARD.winnerTile);
         setSpinning(false);
         setWinner(true);
         timerRef.current = setTimeout(() => onWin?.(), TIMINGS.winnerPulseMs);
-        return;
-      }
-      timerRef.current = setTimeout(tick, STEP_DELAYS[step]);
-    };
-    timerRef.current = setTimeout(tick, STEP_DELAYS[0]);
+      },
+    });
   };
 
   return (
@@ -104,7 +93,7 @@ export default function SpinGrid({ disabled = false, onSpinStart, onWin }) {
       style={{ aspectRatio: `${BOARD.width} / ${BOARD.height}` }}
     >
       <Image
-        src={ASSETS.board}
+        src={ASSETS.frame}
         alt=""
         fill
         priority
@@ -113,24 +102,36 @@ export default function SpinGrid({ disabled = false, onSpinStart, onWin }) {
         draggable={false}
       />
 
-      {/* Rotating medallion overlay — identical art placed exactly over the
-          baked medallion, so it only reads as motion while spinning. */}
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute"
-        style={MEDALLION_RECT}
-        animate={spinning ? MEDALLION_SPIN : { rotate: 0 }}
-        transition={spinning ? MEDALLION_SPIN_TRANSITION : { duration: 0 }}
-      >
-        <Image
-          src={ASSETS.medallion}
-          alt=""
-          fill
-          sizes="140px"
-          className="object-contain"
-          draggable={false}
-        />
-      </motion.div>
+      {BOARD.tiles.map((tile, i) => (
+        <div key={i} aria-hidden className="absolute" style={TILE_RECTS[i]}>
+          <Image
+            src={ASSETS[tile.img]}
+            alt=""
+            fill
+            priority
+            sizes="120px"
+            className="object-contain"
+            draggable={false}
+          />
+        </div>
+      ))}
+
+      {BOARD.tiles.map(
+        (tile, i) =>
+          tile.prize && (
+            <div key={i} aria-hidden className="absolute" style={rectStyle(tile.prize)}>
+              <Image
+                src={ASSETS[tile.prize.img]}
+                alt=""
+                fill
+                priority
+                sizes="80px"
+                className="object-contain"
+                draggable={false}
+              />
+            </div>
+          )
+      )}
 
       {/* Highlight glow: repositioned per hop (style jump, no tween), pulsing
           bigger on the winning tile. */}
@@ -144,13 +145,31 @@ export default function SpinGrid({ disabled = false, onSpinStart, onWin }) {
         />
       )}
 
+      {/* The medallion itself spins — it's a real element now, nothing baked
+          behind it. */}
+      <motion.div
+        aria-hidden
+        className="pointer-events-none absolute z-10"
+        style={{ ...MEDALLION_RECT, rotate }}
+      >
+        <Image
+          src={ASSETS.medallion}
+          alt=""
+          fill
+          priority
+          sizes="160px"
+          className="object-contain"
+          draggable={false}
+        />
+      </motion.div>
+
       {/* Invisible tap target over the SPIN NOW medallion. */}
       <button
         type="button"
         aria-label={COPY.spinAria}
         disabled={disabled || spinning || winner}
         onClick={spin}
-        className="absolute z-10 cursor-pointer disabled:cursor-default"
+        className="absolute z-20 cursor-pointer disabled:cursor-default"
         style={MEDALLION_RECT}
       />
     </div>
