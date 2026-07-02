@@ -87,8 +87,10 @@ export const BOARD = {
   medallion: { x: 116.99, y: 93.98, size: 133, restRotation: 0 },
   // Tile the medallion arrow points at for each 45° of clockwise rotation,
   // starting from the resting arrow-up pose (top-middle first). The highlight
-  // is driven by the arrow's rotation, so after any whole number of turns the
-  // arrow lands back on pointerOrder[0] — which is therefore the winner.
+  // is driven by the arrow's rotation, so the spin's final angle is derived
+  // from winnerTile's position in this order.
   pointerOrder: [1, 2, 4, 7, 6, 5, 3, 0],
-  winnerTile: 1, // top-middle (the phone prize — the popup names the real prize)
+  // Must be a mystery "?" tile: the popup awards RM 500,000, which would
+  // contradict a tile showing a concrete prize (phone/jewels/boat).
+  winnerTile: 2, // top-right gold "?"
 };

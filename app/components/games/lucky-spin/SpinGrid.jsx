@@ -26,6 +26,8 @@ const MEDALLION_RECT = rectStyle({
 // the lit tile can never disagree.
 const SPIN_EASE = [0.1, 0.55, 0.12, 1];
 const SEGMENT = 360 / BOARD.pointerOrder.length;
+// Extra rotation past the whole turns so the arrow stops on the winning tile.
+const WINNER_OFFSET = SEGMENT * BOARD.pointerOrder.indexOf(BOARD.winnerTile);
 
 const ACTIVE_GLOW = {
   boxShadow:
@@ -68,9 +70,10 @@ export default function SpinGrid({ disabled = false, onSpinStart, onWin }) {
     setSpinning(true);
 
     // The single source of truth is the arrow's rotation: the highlighted
-    // tile is whichever one the arrow currently points at. Whole turns from
-    // the arrow-up rest pose land back on pointerOrder[0] — the winner.
-    animRef.current = animate(REST, REST + TIMINGS.medallionTurns * 360, {
+    // tile is whichever one the arrow currently points at. The final angle
+    // is whole turns plus the winner tile's offset, so the arrow physically
+    // stops on the winning tile.
+    animRef.current = animate(REST, REST + TIMINGS.medallionTurns * 360 + WINNER_OFFSET, {
       duration: TIMINGS.spinDurationMs / 1000,
       ease: SPIN_EASE,
       onUpdate: (r) => {
