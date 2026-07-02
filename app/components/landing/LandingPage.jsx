@@ -533,8 +533,14 @@ function GamesSection() {
 
   const current = GAMES[active % GAMES_N];
 
-  const openRandomPlayLink = () => {
+  const openPlayLink = (game) => {
     if (wasDragged.current) return;
+    // Playable in-site games navigate to their own route; every other card
+    // keeps the original behavior of opening a random partner link.
+    if (game.href) {
+      window.location.assign(game.href);
+      return;
+    }
     const url = PLAY_NOW_LINKS[Math.floor(Math.random() * PLAY_NOW_LINKS.length)];
     window.open(url, "_blank", "noopener,noreferrer");
   };
@@ -586,7 +592,7 @@ function GamesSection() {
                 isActive={i === active}
                 instant={instant}
                 onSelect={() => selectCard(i)}
-                onPlay={openRandomPlayLink}
+                onPlay={() => openPlayLink(game)}
               />
             ))}
           </motion.div>
