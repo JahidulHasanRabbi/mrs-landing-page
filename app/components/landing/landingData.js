@@ -31,7 +31,7 @@ export const GAMES = [
   },
   {
     name: "Penalty Kick",
-    img: "/assets/landing/game-penalty.png",
+    img: "/assets/landing/Penalty-Kick.png",
     description:
       "Step up to the spot and beat the keeper. One perfect swipe could win you the grand prize.",
     href: "/penalty-kick",
