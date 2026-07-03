@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { animate, MotionConfig, motion, useMotionValue, useTransform } from "framer-motion";
-import { VIP_TIERS, GAMES, PARTNERS, TELEGRAM_URL, PLAY_NOW_LINKS } from "./landingData";
+import { VIP_TIERS, GAMES, PARTNERS, TELEGRAM_URL, pickPlayNowLink } from "./landingData";
 import {
   mono,
   sora,
@@ -533,10 +533,15 @@ function GamesSection() {
 
   const current = GAMES[active % GAMES_N];
 
-  const openRandomPlayLink = () => {
+  const openPlayLink = (game) => {
     if (wasDragged.current) return;
-    const url = PLAY_NOW_LINKS[Math.floor(Math.random() * PLAY_NOW_LINKS.length)];
-    window.open(url, "_blank", "noopener,noreferrer");
+    // Playable in-site games navigate to their own route; every other card
+    // keeps the original behavior of opening a random partner link.
+    if (game.href) {
+      window.location.assign(game.href);
+      return;
+    }
+    window.open(pickPlayNowLink(), "_blank", "noopener,noreferrer");
   };
 
   const selectCard = (i) => {
@@ -586,7 +591,7 @@ function GamesSection() {
                 isActive={i === active}
                 instant={instant}
                 onSelect={() => selectCard(i)}
-                onPlay={openRandomPlayLink}
+                onPlay={() => openPlayLink(game)}
               />
             ))}
           </motion.div>

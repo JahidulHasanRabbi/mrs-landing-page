@@ -19,12 +19,22 @@ export const GAMES = [
     img: "/assets/landing/game-egg.png",
     description:
       "Crack open mystery eggs for instant prizes. Every smash could reveal bonus points, free spins, or exclusive rewards.",
+    // Playable in-site — Play Now goes here instead of a partner link.
+    href: "/smash-egg",
   },
   {
     name: "Daily Spin",
     img: "/assets/landing/game-spin.png",
     description:
       "Spin the wheel of fortune once a day for guaranteed rewards. Build your streak to unlock bigger and better prizes.",
+    href: "/lucky-spin",
+  },
+  {
+    name: "Penalty Kick",
+    img: "/assets/landing/Penalty-Kick.png",
+    description:
+      "Step up to the spot and beat the keeper. One perfect swipe could win you the grand prize.",
+    href: "/penalty-kick",
   },
   {
     name: "Mart",
@@ -64,10 +74,14 @@ export const PARTNERS = [
   { name: "N1gang", logo: "/assets/landing/partner-n1gang.png", claimUrl: "https://n1gang.net/RFA27808A91" },
 ];
 
-// Destinations for the game carousel's "Play Now" button — it opens one of these
-// at random on each click. Derived from PARTNERS so there's a single source of
-// truth for the referral links.
+// Destinations for the game carousel's "Play Now" button on cards without their
+// own `href` — it opens one of these at random on each click. Derived from
+// PARTNERS so there's a single source of truth for the referral links.
 export const PLAY_NOW_LINKS = PARTNERS.map((p) => p.claimUrl);
+
+export function pickPlayNowLink() {
+  return PLAY_NOW_LINKS[Math.floor(Math.random() * PLAY_NOW_LINKS.length)];
+}
 
 // Footer / dropdown navigation. Each entry maps a label to its route; the routes
 // are the legal/info pages built from the source content document.
