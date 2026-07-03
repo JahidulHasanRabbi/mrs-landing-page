@@ -30,6 +30,13 @@ export const GAMES = [
     href: "/lucky-spin",
   },
   {
+    name: "Penalty Kick",
+    img: "/assets/landing/game-penalty.png",
+    description:
+      "Step up to the spot and beat the keeper. One perfect swipe could win you the grand prize.",
+    href: "/penalty-kick",
+  },
+  {
     name: "Mart",
     img: "/assets/landing/game-mart.png",
     description:
