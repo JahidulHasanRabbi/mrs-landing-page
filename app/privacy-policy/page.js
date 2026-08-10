@@ -5,6 +5,9 @@ export const metadata = {
   title: "Privacy Policy",
   description:
     "How KingGroup44 collects, uses, shares, and protects your personal data, and the privacy rights available to you.",
+  alternates: {
+    canonical: "/privacy-policy",
+  },
 };
 
 export default function Page() {
