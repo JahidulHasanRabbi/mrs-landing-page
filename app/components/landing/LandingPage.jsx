@@ -68,14 +68,15 @@ function Hero() {
             backgroundSize: "250% 100%",
           }}
         >
-          The Next-Gen Mini Game Platform
+          KingGroup44 — The Next-Gen Mini Game Platform
         </motion.h1>
         <motion.p
           variants={fadeUp}
           className={`max-w-[640px] text-base leading-7 text-[#d0c6ab] sm:text-lg ${mono}`}
         >
-          Enter a world of high-stakes entertainment with our exclusive collection of premium
-          mini-games and luxury rewards.
+          Welcome to KingGroup44, a digital entertainment platform featuring mini-games, rewards,
+          VIP membership and interactive gaming experiences. Explore the KingGroup44 official
+          website, also known as King Group 44, for premium mini-games and exclusive rewards.
         </motion.p>
       </motion.div>
 
