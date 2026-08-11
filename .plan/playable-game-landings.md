@@ -89,13 +89,13 @@ Rules: JS/JSX only (no TS); Tailwind v4 utility classes; Framer Motion via share
 
 - Smash Egg: `scratchpad/figma-assets/smash-egg/raw-*.png` (green eggs intact/cracked/split ± nest, sunburst flash raw-02, logo raw-15 512², jackpot gold art raw-17 + RM500k variant raw-19), `scratchpad/figma-assets/bganim/raw-1.png` (768×1376 game bg), `raw-4.png` (sunburst overlay). Green egg set only (ignore gold/yellow variants).
 - Penalty Kick: copy from `D:\Things I Need\IDX Projects\Kreatech\mrs-g6\public\assets\penalty-kick\` → bg/stadium.webp, goalpost.webp, ball/, keeper/ (jump-left-1..4, jump-right-1..4, no-move, save-center), audio/ (kick, goal-cheer, whistle, ui-tap).
-- Lucky Spin: slice from `scratchpad/lucky-native.png` (4 screens @ ~349px width: damask bg pattern, ornate frame, gold ? tile, green gem prize tiles, SPIN NOW medallion, loading plaque) — best available (Figma section nodes unreachable); upscale ≤2× Lanczos where needed. RM500k popup art = high-res raw-19/raw-17 from smash-egg set. KNOWN LIMITATION: tile art ~1.2× density; flag in PR for designer exports.
+- Lucky Spin: slice from `scratchpad/lucky-native.png` (4 screens @ ~349px width: damask bg pattern, ornate frame, gold ? tile, green prize tiles, Samsung phone, SPIN NOW medallion, loading plaque) — best available (Figma section nodes unreachable); upscale ≤2× Lanczos where needed. KNOWN LIMITATION: tile art ~1.2× density; flag in PR for designer exports.
 
 ## Acceptance criteria
 
 - [ ] `/smash-egg`: full scripted flow exactly as spec'd (30→20→10→0, RM0.01 ×2, RM8,888 jackpot, correct copy), CTAs hit LV918 URLs, matches Figma frames visually.
 - [ ] `/penalty-kick`: loading → swipe-to-kick → always goal → RM500,000 popup, Claim → Kgame99; keeper dive + audio work; matches Figma.
-- [ ] `/lucky-spin`: loading → spin → RM500,000 popup, Join → Ubetclub; spin animation smooth; matches Figma.
+- [ ] `/lucky-spin`: loading → RM 50 credit on spin one → Samsung A55 popup on spin two, Join → Ubetclub; spin animation smooth; matches the client-confirmed flow.
 - [ ] Meta Pixel: with `?pixel=123` events fire (PageView, GamePlay, ClaimNowClick, DownloadNowClick); without param, no script injected, no console errors.
 - [ ] All games responsive: portrait phone native; desktop = clamped 475px stage, themed page bg; no horizontal scroll.
 - [ ] `npm run lint` and `npm run build` pass; existing routes untouched (`git diff` limited to new files + none of the existing app code).

@@ -65,7 +65,7 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 ## Project-specific notes
 
 - This is the public marketing landing page for **KingGroup44**, a Next.js 16 (App Router) app extracted from the main `mrs-g6` portal so the desktop landing page ships independently.
-- Single route (`/`), no backend, no data fetching — all content is static.
+- Public marketing route (`/`) plus three no-login playable routes (`/smash-egg`, `/penalty-kick`, and `/lucky-spin`); no backend or data fetching — all content is static.
 
 ## Commands
 
@@ -86,7 +86,7 @@ There is no test suite. Verify changes by running `npm run dev` and inspecting t
 
 ## Architecture
 
-The entire page lives in **`app/components/landing/LandingPage.jsx`** — one ~770-line client file (`"use client"`) holding every section as an internal component: `Header`, `Hero`, `VipTierBar` (+ `BadgeTile`), `GamesSection` (+ `GameCard`), `PartnersSection` (+ `PartnerCard`), `Footer`, plus shared helpers `MaskIcon`, `Shine`, `Ticker`. `app/page.js` just renders it. When editing a section, expect to work within this single file rather than hunting for separate component files.
+The marketing page lives in **`app/components/landing/LandingPage.jsx`** — one client file (`"use client"`) holding every marketing section as an internal component. `app/page.js` adds the website schema and renders it. The playable experiences live under **`app/components/games/`**, with thin route shells in `app/smash-egg`, `app/penalty-kick`, and `app/lucky-spin`; shared game primitives stay in `app/components/games/shared`.
 
 **Content vs. presentation is strictly split.** All copy, links, and list data (`VIP_TIERS`, `GAMES`, `PARTNERS`, `FOOTER_LINKS`, `TELEGRAM_URL`, `BG_DOTS`) live in **`app/components/landing/landingData.js`**. Change text/links there, not in the JSX.
 

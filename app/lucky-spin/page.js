@@ -9,9 +9,9 @@ const cinzel = Cinzel_Decorative({
 });
 
 export const metadata = {
-  title: { absolute: "Lucky Spin — Win RM 500,000" },
+  title: { absolute: "Lucky Spin — Win a Samsung A55" },
   description:
-    "Spin the ornate Lucky Spin board for free and claim your RM 500,000 reward with Ubetclub.",
+    "Play the free two-spin Lucky Spin experience for RM 50 credit and a chance to win a Samsung A55 with Ubetclub.",
   robots: { index: false, follow: false },
 };
 
