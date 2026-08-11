@@ -2,11 +2,6 @@
 
 Settled plan contract (from /plan conversation, 02/07/2026). Sources: Figma `MRS-G6-Phase1Enhancements-` node 1333-520, client PPTX decks in repo root, WhatsApp chat + voice note, mrs-g6 codebase.
 
-> **MOVED (03/07/2026):** per client requirement, the three games were extracted to
-> standalone single-page repos — `smeshegg-landing-page`, `peneanlty_kick`,
-> `lucky_spin_landing-page` (each serves its game directly at `/`) — and removed
-> from this repo. The spec below remains the source of truth for the game flows.
-
 ## Feature spec
 
 Three free-to-play, no-login "playable landing page" funnels. Each loads straight into a mini-game, gives the visitor scripted free plays, ends in a guaranteed jackpot popup whose CTAs push to a station's register page (Claim/Join) and APK download (Download). All static, client-side only — no backend. Mobile-portrait design (Figma), clamped-width presentation on desktop like mrs-g6 (475px).

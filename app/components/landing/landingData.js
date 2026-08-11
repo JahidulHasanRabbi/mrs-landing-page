@@ -14,27 +14,27 @@ export const VIP_TIERS = [
 ];
 
 export const GAMES = [
-  // The playable games moved to their own standalone repos/sites
-  // (smeshegg-landing-page, peneanlty_kick, lucky_spin_landing-page).
-  // Set `href` to a game's deployed URL to send its Play Now there;
-  // cards without an href open a random partner link.
   {
     name: "Egg Smash",
     img: "/assets/landing/game-egg.png",
     description:
       "Crack open mystery eggs for instant prizes. Every smash could reveal bonus points, free spins, or exclusive rewards.",
+    // Playable in-site — Play Now goes here instead of a partner link.
+    href: "/smash-egg",
   },
   {
     name: "Daily Spin",
     img: "/assets/landing/game-spin.png",
     description:
       "Spin the wheel of fortune once a day for guaranteed rewards. Build your streak to unlock bigger and better prizes.",
+    href: "/lucky-spin",
   },
   {
     name: "Penalty Kick",
     img: "/assets/landing/Penalty-Kick.png",
     description:
       "Step up to the spot and beat the keeper. One perfect swipe could win you the grand prize.",
+    href: "/penalty-kick",
   },
   {
     name: "Mart",
