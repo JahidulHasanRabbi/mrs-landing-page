@@ -83,7 +83,7 @@ public/assets/games/
   smash-egg/…   penalty-kick/…   lucky-spin/…
 ```
 
-Rules: JS/JSX only (no TS); Tailwind v4 utility classes; Framer Motion via shared `MotionConfig` (respect reduced motion for ambient/looping animation, but game-triggered animations may run); reuse module-level variants pattern from `LandingPage.jsx`; `"use client"` on game components; `next/image` for art. Games do NOT touch existing landing/download/legal code.
+Rules: JS/JSX only (no TS); Tailwind v4 utility classes; Framer Motion via shared `MotionConfig` (respect reduced motion for ambient/looping animation, but game-triggered animations may run); reuse module-level variants pattern from `LandingPage.jsx`; `"use client"` on game components; `next/image` for art. Existing landing code changes are limited to wiring game cards to the playable routes; download and legal pages remain untouched.
 
 ## Assets (staged by tech-lead in scratchpad; coders convert → webp where >200KB, keep alpha)
 
@@ -98,7 +98,7 @@ Rules: JS/JSX only (no TS); Tailwind v4 utility classes; Framer Motion via share
 - [ ] `/lucky-spin`: loading → RM 50 credit on spin one → Samsung A55 popup on spin two, Join → Ubetclub; spin animation smooth; matches the client-confirmed flow.
 - [ ] Meta Pixel: with `?pixel=123` events fire (PageView, GamePlay, ClaimNowClick, DownloadNowClick); without param, no script injected, no console errors.
 - [ ] All games responsive: portrait phone native; desktop = clamped 475px stage, themed page bg; no horizontal scroll.
-- [ ] `npm run lint` and `npm run build` pass; existing routes untouched (`git diff` limited to new files + none of the existing app code).
+- [ ] `npm run lint` and `npm run build` pass; existing routes remain intact and landing changes are limited to the required playable-game links.
 - [ ] No login, no API calls, no backend deps.
 
 ## Blockers & feature-splits (for client, not build-blocking)
